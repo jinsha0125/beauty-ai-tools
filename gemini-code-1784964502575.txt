@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金莎老師美業學習 Pass ＆ 後台管理系統</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fdfbf7;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-amber-50/30 text-stone-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-amber-100 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 to-rose-400 flex items-center justify-center text-white font-bold shadow-sm text-xs">
+                金莎
+            </div>
+            <div>
+                <h1 class="text-sm font-bold text-stone-900" id="header-title">金莎老師美業學習 Pass</h1>
+                <p class="text-[10px] text-stone-500">Beauty Oasis 美麗綠洲 雲端系統</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <!-- Role Switcher Button -->
+            <button onclick="toggleAdminMode()" id="role-switch-btn" class="text-xs bg-stone-900 text-white px-3 py-1.5 rounded-full font-medium shadow-sm hover:bg-amber-600 transition flex items-center gap-1">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> 切換老師後台
+            </button>
+            <button onclick="openNotificationModal()" class="relative p-2 text-stone-600 hover:text-amber-600 transition">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                <span class="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main id="app-container" class="flex-1 pb-24 max-w-md mx-auto w-full px-4 pt-4">
+        <!-- Dynamic Views -->
+    </main>
+
+    <!-- Student Bottom Navigation -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-amber-100 px-2 py-2 flex justify-around items-center z-40 shadow-lg">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center text-amber-600 transition">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">首頁</span>
+        </button>
+        <button onclick="switchTab('pass')" id="nav-pass" class="nav-btn flex flex-col items-center text-stone-400 hover:text-amber-600 transition">
+            <i data-lucide="award" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">學習Pass</span>
+        </button>
+        <button onclick="switchTab('course')" id="nav-course" class="nav-btn flex flex-col items-center text-stone-400 hover:text-amber-600 transition">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">課程</span>
+        </button>
+        <button onclick="switchTab('community')" id="nav-community" class="nav-btn flex flex-col items-center text-stone-400 hover:text-amber-600 transition">
+            <i data-lucide="users" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">動態牆</span>
+        </button>
+        <button onclick="switchTab('help')" id="nav-help" class="nav-btn flex flex-col items-center text-stone-400 hover:text-amber-600 transition">
+            <i data-lucide="help-circle" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">求助</span>
+        </button>
+        <button onclick="switchTab('map')" id="nav-map" class="nav-btn flex flex-col items-center text-stone-400 hover:text-amber-600 transition">
+            <i data-lucide="map-pin" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">資源地圖</span>
+        </button>
+    </nav>
+
+    <!-- Notification Modal -->
+    <div id="notification-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-base text-stone-900 flex items-center gap-2">
+                    <i data-lucide="bell" class="w-5 h-5 text-amber-600"></i> 課程通知與公告
+                </h3>
+                <button onclick="closeNotificationModal()" class="text-stone-400 hover:text-stone-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4">
+                <span class="text-[10px] bg-amber-200 text-amber-800 font-semibold px-2 py-0.5 rounded">最新公告</span>
+                <p id="modal-notice-text" class="text-xs text-stone-700 mt-2 font-medium">明天下午1點為「AI美業講師入門課」，請提前10分鐘完成報到，並攜帶手機與Canva帳號。</p>
+            </div>
+            <button onclick="closeNotificationModal()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-2.5 rounded-xl transition shadow-md shadow-amber-600/20 text-xs">
+                我知道了
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        let isAdminMode = false;
+        let currentTab = 'home';
+        let skillChartInstance = null;
+
+        // 資料庫狀態 (可無縫對接 Firebase Firestore)
+        let dbState = {
+            user: {
+                name: "林美芳",
+                id: "JS202608001",
+                joinDate: "2026年8月1日",
+                completedCourses: 3,
+                totalHours: 18,
+                level: "基礎學習者",
+                progress: 75,
+                pendingTasks: 1,
+                nextClass: "8月20日",
+                teacherComment: "學員學習態度認真，操作流程已有明顯進步。下一階段可加強手法穩定度，以及與顧客溝通時的專業表達能力。"
+            },
+            units: [
+                { title: "認識皮膚基本構造", status: "completed" },
+                { title: "膚質判斷與諮詢", status: "completed" },
+                { title: "臉部清潔操作流程", status: "completed" },
+                { title: "保養品搭配原則", status: "learning" },
+                { title: "完整服務SOP", status: "pending" },
+                { title: "課後實作與評量", status: "pending" }
+            ],
+            posts: [
+                {
+                    author: "王佳玲",
+                    course: "AI美業講師入門課",
+                    time: "今天 14:20",
+                    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
+                    content: "第一次使用AI協助整理課程架構，原本零散的想法，終於可以整理成有順序的教學內容。謝謝金莎老師！",
+                    likes: 24,
+                    tag: "AI創作"
+                }
+            ],
+            notice: "明天下午1點為「AI美業講師入門課」，請提前10分鐘完成報到。",
+            skills: { knowledge: 85, operation: 80, stability: 72, consultation: 78, expression: 82, ai: 88, canva: 85 }
+        };
+
+        function renderIcons() {
+            lucide.createIcons();
+        }
+
+        // 切換前台學員視圖與後台教師視圖
+        function toggleAdminMode() {
+            isAdminMode = !isAdminMode;
+            const btn = document.getElementById('role-switch-btn');
+            const bottomNav = document.getElementById('bottom-nav');
+            const headerTitle = document.getElementById('header-title');
+
+            if (isAdminMode) {
+                btn.innerHTML = `<i data-lucide="user" class="w-3.5 h-3.5"></i> 切換學員前台`;
+                btn.className = "text-xs bg-amber-600 text-white px-3 py-1.5 rounded-full font-medium shadow-sm hover:bg-amber-700 transition flex items-center gap-1";
+                bottomNav.classList.add('hidden');
+                headerTitle.innerText = "金莎老師後台管理儀表板";
+                renderAdminDashboard();
+            } else {
+                btn.innerHTML = `<i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> 切換老師後台`;
+                btn.className = "text-xs bg-stone-900 text-white px-3 py-1.5 rounded-full font-medium shadow-sm hover:bg-amber-600 transition flex items-center gap-1";
+                bottomNav.classList.remove('hidden');
+                headerTitle.innerText = "金莎老師美業學習 Pass";
+                switchTab('home');
+            }
+            renderIcons();
+        }
+
+        function switchTab(tab) {
+            if (isAdminMode) return;
+            currentTab = tab;
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('text-amber-600');
+                b.classList.add('text-stone-400');
+            });
+            const active = document.getElementById(`nav-${tab}`);
+            if (active) {
+                active.classList.remove('text-stone-400');
+                active.classList.add('text-amber-600');
+            }
+            renderStudentView();
+        }
+
+        // 學員前台渲染
+        function renderStudentView() {
+            const container = document.getElementById('app-container');
+            container.innerHTML = '';
+
+            if (currentTab === 'home') {
+                container.innerHTML = `
+                    <div class="space-y-4 animate-fade-in">
+                        <div class="bg-gradient-to-r from-amber-500 to-rose-400 rounded-3xl p-5 text-white shadow-lg">
+                            <p class="text-amber-100 text-xs">Beauty Oasis 美麗綠洲 雲端學習平台</p>
+                            <h2 class="text-xl font-bold mt-1">您好，${dbState.user.name}</h2>
+                            <div class="mt-4 pt-4 border-t border-white/20 grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-white/10 rounded-xl p-2">
+                                    <span class="text-[10px] text-amber-100 block">待辦作業</span>
+                                    <span class="text-base font-bold">${dbState.user.pendingTasks} 項</span>
+                                </div>
+                                <div class="bg-white/10 rounded-xl p-2">
+                                    <span class="text-[10px] text-amber-100 block">下一堂課</span>
+                                    <span class="text-xs font-bold mt-1 block">${dbState.user.nextClass}</span>
+                                </div>
+                                <div class="bg-white/10 rounded-xl p-2">
+                                    <span class="text-[10px] text-amber-100 block">本月進度</span>
+                                    <span class="text-base font-bold">${dbState.user.progress}%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xs font-bold text-stone-800 mb-2 px-1">快捷功能選單</h3>
+                            <div class="grid grid-cols-4 gap-2.5">
+                                <button onclick="switchTab('course')" class="bg-white p-3 rounded-2xl shadow-sm border border-stone-100 flex flex-col items-center">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-1"><i data-lucide="book-open" class="w-4 h-4"></i></div>
+                                    <span class="text-[10px] font-medium">我的課程</span>
+                                </button>
+                                <button onclick="switchTab('pass')" class="bg-white p-3 rounded-2xl shadow-sm border border-stone-100 flex flex-col items-center">
+                                    <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center mb-1"><i data-lucide="award" class="w-4 h-4"></i></div>
+                                    <span class="text-[10px] font-medium">學習Pass</span>
+                                </button>
+                                <button onclick="switchTab('community')" class="bg-white p-3 rounded-2xl shadow-sm border border-stone-100 flex flex-col items-center">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1"><i data-lucide="users" class="w-4 h-4"></i></div>
+                                    <span class="text-[10px] font-medium">動態牆</span>
+                                </button>
+                                <button onclick="switchTab('help')" class="bg-white p-3 rounded-2xl shadow-sm border border-stone-100 flex flex-col items-center">
+                                    <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-1"><i data-lucide="help-circle" class="w-4 h-4"></i></div>
+                                    <span class="text-[10px] font-medium">問題求助</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === 'pass') {
+                container.innerHTML = `
+                    <div class="space-y-4 animate-fade-in">
+                        <div class="bg-stone-900 rounded-3xl p-5 text-white shadow-xl">
+                            <span class="text-[10px] bg-amber-500/30 text-amber-300 px-2 py-0.5 rounded">雲端學習 Pass</span>
+                            <h3 class="text-xl font-bold mt-2">${dbState.user.name}</h3>
+                            <p class="text-[10px] text-stone-400 font-mono">編號：${dbState.user.id}</p>
+                        </div>
+                        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-100 relative">
+                            <h4 class="text-xs font-bold text-amber-700 mb-1">金莎老師專屬評語 (即時同步)</h4>
+                            <p class="text-xs text-stone-700 italic leading-relaxed">「${dbState.user.teacherComment}」</p>
+                        </div>
+                        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-100">
+                            <h4 class="text-xs font-bold text-stone-900 mb-3">技能雷達表現</h4>
+                            <div class="h-44"><canvas id="skillRadar"></canvas></div>
+                        </div>
+                    </div>
+                `;
+                setTimeout(initRadar, 50);
+            } else if (currentTab === 'course') {
+                container.innerHTML = `
+                    <div class="space-y-4 animate-fade-in">
+                        <div class="bg-amber-600 rounded-3xl p-4 text-white">
+                            <h3 class="text-sm font-bold">皮膚管理基礎實務班</h3>
+                            <p class="text-[10px] text-amber-100 mt-0.5">整體進度：${dbState.user.progress}%</p>
+                        </div>
+                        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-100 space-y-2">
+                            <h4 class="text-xs font-bold text-stone-900 mb-2">課程單元狀態</h4>
+                            ${dbState.units.map((u, i) => `
+                                <div class="flex justify-between items-center p-2.5 rounded-xl bg-stone-50 text-xs">
+                                    <span>${i+1}. ${u.title}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded ${u.status==='completed'?'bg-emerald-100 text-emerald-700':u.status==='learning'?'bg-amber-100 text-amber-800':'bg-stone-200 text-stone-600'}">
+                                        ${u.status==='completed'?'已完成':u.status==='learning'?'學習中':'未開始'}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === 'community') {
+                container.innerHTML = `
+                    <div class="space-y-4 animate-fade-in">
+                        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-100">
+                            <h4 class="text-xs font-bold text-stone-900 mb-3">學員最新動態</h4>
+                            ${dbState.posts.map(p => `
+                                <div class="bg-amber-50/50 p-3 rounded-2xl border border-amber-100 text-xs space-y-1">
+                                    <div class="font-bold text-stone-900">${p.author} <span class="text-[10px] text-stone-500 font-normal">(${p.course})</span></div>
+                                    <p class="text-stone-700">${p.content}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === 'help') {
+                container.innerHTML = `<div class="bg-white rounded-3xl p-5 text-center text-xs text-stone-500">課程求助與即時支援問答區</div>`;
+            } else if (currentTab === 'map') {
+                container.innerHTML = `<div class="bg-white rounded-3xl p-5 text-center text-xs text-stone-500">台北市松山區美業資源地圖</div>`;
+            }
+            renderIcons();
+        }
+
+        // 老師端後台管理渲染
+        function renderAdminDashboard() {
+            const container = document.getElementById('app-container');
+            container.innerHTML = `
+                <div class="space-y-4 animate-fade-in text-xs">
+                    <div class="bg-stone-900 text-white rounded-3xl p-4 shadow-md flex justify-between items-center">
+                        <div>
+                            <h3 class="font-bold text-sm">教師端管理後台</h3>
+                            <p class="text-[10px] text-stone-400">所有修改將即時同步至學員前端 Pass</p>
+                        </div>
+                        <span class="bg-amber-500 text-stone-900 px-2 py-1 rounded font-bold text-[10px]">雲端連線中</span>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-100 space-y-2">
+                        <h4 class="font-bold text-stone-900 flex items-center gap-1"><i data-lucide="edit-3" class="w-3.5 h-3.5 text-amber-600"></i> 更新學員專屬評語 (${dbState.user.name})</h4>
+                        <textarea id="admin-comment-input" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs text-stone-700 focus:outline-none focus:border-amber-500" rows="3">${dbState.user.teacherComment}</textarea>
+                        <button onclick="saveTeacherComment()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-2 rounded-xl transition shadow">
+                            儲存並更新評語
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-100 space-y-2">
+                        <h4 class="font-bold text-stone-900 flex items-center gap-1"><i data-lucide="bell" class="w-3.5 h-3.5 text-amber-600"></i> 發布課程通知與推播公告</h4>
+                        <input type="text" id="admin-notice-input" value="${dbState.notice}" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs text-stone-700 focus:outline-none focus:border-amber-500">
+                        <button onclick="saveNotice()" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-medium py-2 rounded-xl transition shadow">
+                            發布公告推播
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-100 space-y-3">
+                        <h4 class="font-bold text-stone-900 flex items-center gap-1"><i data-lucide="sliders" class="w-3.5 h-3.5 text-amber-600"></i> 調整學員學習進度 (%)</h4>
+                        <div class="flex items-center space-x-3">
+                            <input type="range" id="admin-progress-range" min="0" max="100" value="${dbState.user.progress}" oninput="document.getElementById('prog-val').innerText=this.value+'%'" class="flex-1 accent-amber-600">
+                            <span id="prog-val" class="font-bold text-amber-600">${dbState.user.progress}%</span>
+                        </div>
+                        <button onclick="saveProgress()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-2 rounded-xl transition shadow">
+                            更新學習進度
+                        </button>
+                    </div>
+                </div>
+            `;
+            renderIcons();
+        }
+
+        function saveTeacherComment() {
+            dbState.user.teacherComment = document.getElementById('admin-comment-input').value;
+            showToast("已成功更新學員評語！");
+        }
+
+        function saveNotice() {
+            const val = document.getElementById('admin-notice-input').value;
+            dbState.notice = val;
+            document.getElementById('modal-notice-text').innerText = val;
+            showToast("已成功發布推播公告！");
+        }
+
+        function saveProgress() {
+            dbState.user.progress = parseInt(document.getElementById('admin-progress-range').value);
+            showToast("學員進度已同步更新！");
+        }
+
+        function initRadar() {
+            const ctx = document.getElementById('skillRadar');
+            if (!ctx) return;
+            if (skillChartInstance) skillChartInstance.destroy();
+            skillChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['知識', '操作', '穩定', '諮詢', '表達', 'AI', 'Canva'],
+                    datasets: [{
+                        data: Object.values(dbState.skills),
+                        backgroundColor: 'rgba(217, 119, 6, 0.2)',
+                        borderColor: '#d97706',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { r: { ticks: { display: false, max: 100 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function openNotificationModal() { document.getElementById('notification-modal').classList.remove('hidden'); }
+        function closeNotificationModal() { document.getElementById('notification-modal').classList.add('hidden'); }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'fixed top-16 left-1/2 transform -translate-x-1/2 bg-stone-900 text-white text-xs px-4 py-2.5 rounded-full shadow-xl z-50 transition-all';
+            t.innerText = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+
+        window.onload = () => renderStudentView();
+    </script>
+</body>
+</html>
